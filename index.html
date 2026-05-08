@@ -1,0 +1,1322 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TPRA Study Game</title>
+  <style>
+    :root {
+      --pink-50: #fff1f7;
+      --pink-100: #ffe4f0;
+      --pink-200: #ffc9e1;
+      --pink-300: #ff9cc8;
+      --pink-400: #ff66aa;
+      --pink-500: #f7398f;
+      --pink-600: #db1f77;
+      --pink-700: #b91661;
+      --pink-900: #72133f;
+      --ink: #2b1520;
+      --muted: #75586a;
+      --card: rgba(255, 255, 255, 0.88);
+      --green: #1f9d66;
+      --red: #d64262;
+      --shadow: 0 24px 65px rgba(185, 22, 97, 0.20);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background:
+        radial-gradient(circle at top left, rgba(255, 156, 200, 0.40), transparent 36%),
+        radial-gradient(circle at bottom right, rgba(247, 57, 143, 0.24), transparent 32%),
+        linear-gradient(135deg, #fff7fb 0%, #ffe4f0 42%, #fff1f7 100%);
+      min-height: 100vh;
+      color: var(--ink);
+    }
+
+    .shell {
+      width: min(1120px, calc(100% - 32px));
+      margin: 0 auto;
+      padding: 28px 0 48px;
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      gap: 18px;
+      align-items: center;
+      margin-bottom: 22px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .logo {
+      width: 54px;
+      height: 54px;
+      border-radius: 18px;
+      background: linear-gradient(135deg, var(--pink-500), var(--pink-300));
+      color: white;
+      display: grid;
+      place-items: center;
+      box-shadow: 0 15px 30px rgba(247, 57, 143, 0.28);
+      font-size: 26px;
+      font-weight: 900;
+    }
+
+    h1, h2, h3, p { margin-top: 0; }
+    h1 { margin-bottom: 4px; font-size: clamp(28px, 4vw, 44px); letter-spacing: -0.04em; }
+    .subtitle { color: var(--muted); margin: 0; line-height: 1.5; }
+
+    .pill {
+      border: 1px solid rgba(219, 31, 119, 0.18);
+      background: rgba(255, 255, 255, 0.68);
+      color: var(--pink-700);
+      border-radius: 999px;
+      padding: 10px 14px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid rgba(219, 31, 119, 0.14);
+      border-radius: 30px;
+      padding: clamp(20px, 4vw, 34px);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(10px);
+    }
+
+    .start-grid {
+      display: grid;
+      grid-template-columns: 1.25fr 0.75fr;
+      gap: 20px;
+      align-items: stretch;
+    }
+
+    .mini-card {
+      background: rgba(255, 255, 255, 0.62);
+      border: 1px solid rgba(219, 31, 119, 0.12);
+      border-radius: 22px;
+      padding: 18px;
+      margin-bottom: 12px;
+    }
+
+    .mini-card strong { color: var(--pink-700); }
+
+    .btn {
+      border: 0;
+      border-radius: 18px;
+      padding: 14px 18px;
+      font-weight: 900;
+      cursor: pointer;
+      transition: transform 0.16s ease, box-shadow 0.16s ease, opacity 0.16s ease;
+      font-size: 15px;
+    }
+
+    .btn:hover:not(:disabled) { transform: translateY(-1px); box-shadow: 0 14px 26px rgba(185, 22, 97, 0.18); }
+    .btn:disabled { opacity: 0.46; cursor: not-allowed; }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--pink-600), var(--pink-400));
+      color: white;
+    }
+
+    .btn-soft {
+      background: var(--pink-100);
+      color: var(--pink-700);
+      border: 1px solid rgba(219, 31, 119, 0.14);
+    }
+
+    .btn-light {
+      background: rgba(255, 255, 255, 0.82);
+      color: var(--ink);
+      border: 1px solid rgba(219, 31, 119, 0.14);
+    }
+
+    .game-top {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .stat {
+      background: rgba(255, 255, 255, 0.68);
+      border: 1px solid rgba(219, 31, 119, 0.12);
+      border-radius: 20px;
+      padding: 14px;
+    }
+
+    .stat span { display: block; font-size: 12px; color: var(--muted); font-weight: 800; text-transform: uppercase; letter-spacing: 0.07em; }
+    .stat strong { display: block; font-size: 21px; margin-top: 4px; }
+
+    .progress-wrap {
+      height: 12px;
+      background: rgba(255, 255, 255, 0.78);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 18px;
+      border: 1px solid rgba(219, 31, 119, 0.14);
+    }
+
+    .progress-bar {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--pink-600), var(--pink-300));
+      transition: width 0.35s ease;
+    }
+
+    .question-meta {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+    }
+
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      border-radius: 999px;
+      padding: 8px 11px;
+      background: var(--pink-100);
+      color: var(--pink-700);
+      font-size: 12px;
+      font-weight: 900;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+    }
+
+    .question-text {
+      font-size: clamp(21px, 3vw, 30px);
+      line-height: 1.25;
+      letter-spacing: -0.03em;
+      margin-bottom: 18px;
+    }
+
+    .scenario {
+      background: rgba(255, 241, 247, 0.78);
+      border-left: 6px solid var(--pink-400);
+      padding: 16px;
+      border-radius: 18px;
+      color: #4d2437;
+      line-height: 1.55;
+      margin-bottom: 18px;
+    }
+
+    .options {
+      display: grid;
+      gap: 12px;
+      margin-top: 18px;
+    }
+
+    .option {
+      width: 100%;
+      text-align: left;
+      border: 1px solid rgba(219, 31, 119, 0.16);
+      background: rgba(255, 255, 255, 0.84);
+      color: var(--ink);
+      border-radius: 20px;
+      padding: 16px 18px;
+      cursor: pointer;
+      line-height: 1.45;
+      font-weight: 750;
+      transition: all 0.16s ease;
+    }
+
+    .option:hover:not(:disabled) { transform: translateY(-1px); border-color: var(--pink-400); box-shadow: 0 12px 24px rgba(185, 22, 97, 0.10); }
+    .option.correct { border-color: rgba(31, 157, 102, 0.55); background: rgba(31, 157, 102, 0.10); }
+    .option.wrong { border-color: rgba(214, 66, 98, 0.55); background: rgba(214, 66, 98, 0.10); }
+    .option:disabled { cursor: default; }
+
+    .feedback {
+      display: none;
+      margin-top: 20px;
+      border-radius: 22px;
+      padding: 18px;
+      border: 1px solid rgba(219, 31, 119, 0.16);
+      background: rgba(255, 255, 255, 0.74);
+      line-height: 1.55;
+    }
+
+    .feedback.show { display: block; }
+    .feedback h3 { margin-bottom: 8px; color: var(--pink-700); }
+
+    .actions {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      align-items: center;
+      margin-top: 22px;
+      flex-wrap: wrap;
+    }
+
+    .flash-wrap {
+      perspective: 1100px;
+      margin: 22px 0;
+    }
+
+    .flash-card {
+      position: relative;
+      min-height: 260px;
+      transform-style: preserve-3d;
+      transition: transform 0.5s ease;
+      cursor: pointer;
+    }
+
+    .flash-card.flipped { transform: rotateY(180deg); }
+
+    .flash-face {
+      position: absolute;
+      inset: 0;
+      border-radius: 26px;
+      padding: 24px;
+      backface-visibility: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      background: linear-gradient(135deg, rgba(255,255,255,0.95), rgba(255,228,240,0.88));
+      border: 1px solid rgba(219, 31, 119, 0.18);
+      box-shadow: 0 18px 40px rgba(185, 22, 97, 0.16);
+    }
+
+    .flash-face.back {
+      transform: rotateY(180deg);
+      background: linear-gradient(135deg, #fff, #ffd6e9);
+    }
+
+    .flash-face small { color: var(--pink-700); font-weight: 900; text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 12px; }
+    .flash-face p { font-size: 22px; line-height: 1.45; margin: 0; font-weight: 850; }
+
+    .flash-buttons {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-top: 14px;
+    }
+
+    .order-list {
+      display: grid;
+      gap: 12px;
+      margin: 18px 0;
+    }
+
+    .order-item {
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      align-items: center;
+      gap: 10px;
+      background: rgba(255, 255, 255, 0.84);
+      border: 1px solid rgba(219, 31, 119, 0.16);
+      border-radius: 20px;
+      padding: 12px;
+    }
+
+    .order-num {
+      width: 34px;
+      height: 34px;
+      border-radius: 12px;
+      display: grid;
+      place-items: center;
+      background: var(--pink-100);
+      color: var(--pink-700);
+      font-weight: 950;
+    }
+
+    .order-controls { display: flex; gap: 6px; }
+    .tiny-btn {
+      border: 0;
+      border-radius: 12px;
+      padding: 8px 10px;
+      background: var(--pink-100);
+      color: var(--pink-700);
+      font-weight: 950;
+      cursor: pointer;
+    }
+    .tiny-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+
+    .result-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin-top: 18px;
+    }
+
+    .review-list {
+      max-height: 420px;
+      overflow: auto;
+      padding-right: 4px;
+    }
+
+    .review-item {
+      padding: 14px;
+      border-radius: 18px;
+      background: rgba(255, 255, 255, 0.70);
+      border: 1px solid rgba(219, 31, 119, 0.12);
+      margin-bottom: 10px;
+      line-height: 1.45;
+    }
+
+    .hidden { display: none !important; }
+
+    @media (max-width: 820px) {
+      header { align-items: flex-start; flex-direction: column; }
+      .start-grid, .result-grid { grid-template-columns: 1fr; }
+      .game-top { grid-template-columns: 1fr 1fr; }
+      .flash-buttons { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <header>
+      <div class="brand">
+        <div class="logo">T</div>
+        <div>
+          <h1>TPRA Pink Study Game</h1>
+          <p class="subtitle">50 hard scenario-based questions on TPRM, TPRA, vendor risk, controls, CUECs, SOC 2, GRC, PAM, and ongoing monitoring.</p>
+        </div>
+      </div>
+      <div class="pill">Hard Mode 💗</div>
+    </header>
+
+    <section id="startScreen" class="card">
+      <div class="start-grid">
+        <div>
+          <h2>Practice like an interview and exam had a baby.</h2>
+          <p class="subtitle">Every question is built from the topics we discussed. The answer choices are intentionally close, so pay attention to tiny wording differences.</p>
+          <div class="mini-card"><strong>Mixed question types:</strong> true/false, multiple choice, ordering steps, and flashcards.</div>
+          <div class="mini-card"><strong>Flashcard scoring:</strong> click the card to flip it, then choose “I knew” or “I didn’t know.” Your response counts toward your total score.</div>
+          <div class="mini-card"><strong>Locked progression:</strong> you cannot move forward until you answer or submit the current question.</div>
+          <button class="btn btn-primary" id="startBtn">Start randomized game</button>
+        </div>
+        <div>
+          <div class="mini-card"><strong>Study tip:</strong> Do not pick the answer that is simply “true.” Pick the answer that is best for the TPRA role.</div>
+          <div class="mini-card"><strong>Mindset:</strong> TPRA governs, assesses, documents, validates, escalates, and follows up. TPRA usually does not technically fix the system.</div>
+          <div class="mini-card"><strong>Goal:</strong> Learn the small difference between a good answer and the best answer.</div>
+        </div>
+      </div>
+    </section>
+
+    <section id="gameScreen" class="hidden">
+      <div class="game-top">
+        <div class="stat"><span>Question</span><strong id="qCount">1 / 50</strong></div>
+        <div class="stat"><span>Score</span><strong id="scoreBox">0</strong></div>
+        <div class="stat"><span>Accuracy</span><strong id="accuracyBox">0%</strong></div>
+        <div class="stat"><span>Type</span><strong id="typeBox">MCQ</strong></div>
+      </div>
+      <div class="progress-wrap"><div class="progress-bar" id="progressBar"></div></div>
+      <div class="card" id="questionCard"></div>
+    </section>
+
+    <section id="resultScreen" class="card hidden"></section>
+  </div>
+
+  <script>
+    const rawQuestions = [
+      {
+        id: 1,
+        type: "mcq",
+        topic: "Risk Treatments",
+        prompt: "A critical SaaS vendor has one moderate SOC 2 exception around quarterly access review evidence. Remediation would take six months and the business needs renewal this week. What is the best mature TPRA response?",
+        scenario: "The vendor handles internal operational data but no payment, health, or employee SSN data. Legal confirms the contract already contains audit rights and breach notice terms.",
+        options: [
+          "Require full remediation before renewal because mitigation should be attempted before any other treatment can be considered.",
+          "Recommend documented risk acceptance with an owner, expiration date, compensating controls, and follow-up evidence request.",
+          "Transfer the risk entirely through contractual liability because the contract already includes audit and breach language.",
+          "Avoid the vendor immediately because any access review exception means the control environment cannot be trusted."
+        ],
+        answer: "Recommend documented risk acceptance with an owner, expiration date, compensating controls, and follow-up evidence request.",
+        rationale: "The small detail is that the issue is moderate, the data is not highly sensitive, remediation has a long timeline, and renewal is business-critical. Acceptance is valid when documented, approved, time-bound, and monitored. Transfer language helps, but it does not erase the risk."
+      },
+      {
+        id: 2,
+        type: "tf",
+        topic: "Risk Treatments",
+        prompt: "True or False: A mature TPRM program should always attempt mitigation before considering acceptance, transfer, or avoidance.",
+        answer: false,
+        rationale: "False. Mitigate, accept, transfer, and avoid are peer options. Mature risk programs choose the treatment based on cost, feasibility, business need, impact, and risk tolerance, not a fixed order."
+      },
+      {
+        id: 3,
+        type: "flash",
+        topic: "Inherent vs Residual Risk",
+        prompt: "Flashcard: A payroll vendor handles employee SSNs and bank account details. Before reviewing SOC 2, encryption, MFA, or contract protections, what type of risk are you looking at?",
+        answer: "Inherent risk. You are looking at the risk before considering controls. After reviewing controls like SOC 2, MFA, encryption, contracts, and CUECs, the leftover risk becomes residual risk.",
+        rationale: "This card tests whether you separate the vendor’s raw exposure from the remaining risk after controls are evaluated."
+      },
+      {
+        id: 4,
+        type: "order",
+        topic: "Contracting and Redlining",
+        prompt: "Put the contracting and redlining flow in the best TPRA-friendly order.",
+        items: [
+          "TPRA identifies vendor risk themes and required protections.",
+          "Legal or Procurement turns the protections into contract redlines.",
+          "Vendor accepts, rejects, or negotiates the proposed language.",
+          "Residual risk is documented if protections are weakened or rejected.",
+          "Final contract is approved and signed by the proper owners."
+        ],
+        rationale: "TPRA usually does not own legal language. TPRA identifies risk needs, Legal/Procurement redlines, the vendor negotiates, residual risk is documented when needed, and the proper owners approve before signing."
+      },
+      {
+        id: 5,
+        type: "mcq",
+        topic: "Enterprise Risk Taxonomy",
+        prompt: "A new TPRA asks why TPRM uses the same Low/Moderate/High/Critical scale as Enterprise Risk. Which explanation is best?",
+        scenario: "The TPRA thinks TPRM should create a separate scale because third-party risks feel more technical than enterprise risks.",
+        options: [
+          "TPRM should inherit enterprise taxonomy so third-party risks roll up consistently into enterprise reporting and escalation.",
+          "TPRM should mirror enterprise labels only when regulators request evidence that vendor risks use the same words.",
+          "TPRM should create its own scale first, then translate vendor results into enterprise terms during reporting.",
+          "TPRM should use enterprise terms only for critical vendors because low-risk vendors do not affect reporting."
+        ],
+        answer: "TPRM should inherit enterprise taxonomy so third-party risks roll up consistently into enterprise reporting and escalation.",
+        rationale: "If High means different things in different registers, reporting becomes meaningless. Third-party risk is part of enterprise risk, so the scale needs consistent definitions."
+      },
+      {
+        id: 6,
+        type: "mcq",
+        topic: "Data Classification",
+        prompt: "A vendor will process employee names, salaries, bank routing numbers, and tax forms. Which data classification response is most appropriate?",
+        scenario: "The business says the vendor is just an HR tool and wants the vendor treated as routine internal software.",
+        options: [
+          "Classify it as public because the vendor is an external party and the tool is commercially available to many customers.",
+          "Classify it as internal because HR teams commonly use the data and the business process is normal payroll support.",
+          "Classify it as confidential or restricted because the vendor touches sensitive employee and financial information.",
+          "Classify it as moderate only after the vendor fails a questionnaire or refuses to provide security evidence."
+        ],
+        answer: "Classify it as confidential or restricted because the vendor touches sensitive employee and financial information.",
+        rationale: "Classification is about sensitivity of the data, not whether the tool feels routine. Payroll, tax, bank, and employee financial data typically require strong protection."
+      },
+      {
+        id: 7,
+        type: "tf",
+        topic: "CUECs",
+        prompt: "True or False: CUECs are customer-side controls identified by the vendor that the customer must perform for the vendor’s controls to work effectively.",
+        answer: true,
+        rationale: "True. CUECs are not vendor features. They are customer responsibilities such as enabling MFA, reviewing access, disabling terminated users, and configuring the platform securely."
+      },
+      {
+        id: 8,
+        type: "flash",
+        topic: "CUECs",
+        prompt: "Flashcard: The vendor’s SOC 2 says customers are responsible for enabling MFA and reviewing user access quarterly. What should the TPRA do with that information?",
+        answer: "Identify those items as CUECs, assign or confirm internal ownership, verify the business or IT team is performing them, and keep evidence that the customer-side controls are operating.",
+        rationale: "The TPRA does not just read the CUEC section and move on. The TPRA helps make sure customer responsibilities are known, owned, and verifiable."
+      },
+      {
+        id: 9,
+        type: "mcq",
+        topic: "Redlining",
+        prompt: "A vendor contract says breach notice will occur within a reasonable time. The vendor handles sensitive customer data. What is the best TPRA role?",
+        scenario: "Legal owns the contract review, Procurement owns vendor negotiation, and the business owner wants to move fast.",
+        options: [
+          "Rewrite the contract language directly and send the redline to the vendor as the final legal position.",
+          "Flag the risk and recommend Legal add a defined notice timeline such as 24 to 72 hours after confirmation.",
+          "Ask the business owner to negotiate the breach clause because they own the vendor relationship and budget.",
+          "Accept the phrase reasonable time because breach notification timelines are handled outside the contract."
+        ],
+        answer: "Flag the risk and recommend Legal add a defined notice timeline such as 24 to 72 hours after confirmation.",
+        rationale: "TPRA generally does not own legal redlines, but it should flag weak risk language and recommend needed protections for Legal/Procurement to incorporate."
+      },
+      {
+        id: 10,
+        type: "order",
+        topic: "Ongoing Monitoring",
+        prompt: "A security rating tool alerts that a critical vendor dropped from A to C. Put the TPRA triage in the best order.",
+        items: [
+          "Confirm the alert details and what caused the score drop.",
+          "Check vendor criticality, data sensitivity, and business dependency.",
+          "Request vendor explanation, remediation plan, and expected resolution date.",
+          "Escalate to Security, Legal, Privacy, Procurement, or the business owner if impact is material.",
+          "Document the issue, decision, residual risk, and follow-up date in the GRC tool."
+        ],
+        rationale: "The TPRA should not panic or terminate automatically. The best flow is validate the signal, assess business impact, engage the vendor, escalate when material, and document follow-up."
+      },
+      {
+        id: 11,
+        type: "mcq",
+        topic: "Ongoing Monitoring",
+        prompt: "During ongoing monitoring, which daily activity sounds most mature for a TPRA?",
+        scenario: "The TPRA supports a portfolio of critical, high, moderate, and low risk vendors through a GRC platform and monitoring tools.",
+        options: [
+          "Review the GRC queue, vendor notifications, monitoring alerts, open findings, expiring evidence, and pending reassessments.",
+          "Search general news manually for every active vendor before looking at the GRC queue or vendor-submitted notices.",
+          "Focus only on new vendor onboarding because approved vendors already passed the required risk assessment process.",
+          "Wait for the business owner to report problems because they understand vendor performance better than the risk team."
+        ],
+        answer: "Review the GRC queue, vendor notifications, monitoring alerts, open findings, expiring evidence, and pending reassessments.",
+        rationale: "Ongoing monitoring is structured. The TPRA checks official queues, alerts, evidence, remediation, reassessments, and vendor notices, not just random news or only new onboarding."
+      },
+      {
+        id: 12,
+        type: "tf",
+        topic: "SecurityScorecard vs Criticality",
+        prompt: "True or False: SecurityScorecard and a vendor criticality matrix measure the same thing, because both decide how risky a vendor is.",
+        answer: false,
+        rationale: "False. A criticality matrix measures how important or impactful the vendor is to your business. A security scorecard measures external cybersecurity posture signals. They complement each other but are not the same."
+      },
+      {
+        id: 13,
+        type: "flash",
+        topic: "M&A",
+        prompt: "Flashcard: A vendor is acquired by a larger company. Why does a TPRA care if the product still appears to work normally?",
+        answer: "M&A can change ownership, data handling, hosting, sub-processors, security governance, contract obligations, SOC 2 scope, staffing, and support. The TPRA checks whether the risk profile changed.",
+        rationale: "M&A means mergers and acquisitions. Even if service continues, the control environment, legal entity, and data flow may change."
+      },
+      {
+        id: 14,
+        type: "mcq",
+        topic: "Breach News",
+        prompt: "A niche cyber outlet reports ransomware at one of your vendors, but the vendor has not sent a formal notice. Which TPRA action is best?",
+        scenario: "The vendor is high criticality, stores internal confidential data, and the contract requires notice within 72 hours of a confirmed incident involving customer data.",
+        options: [
+          "Treat the article as proof of breach and immediately mark the vendor noncompliant without requesting confirmation.",
+          "Open a triage item, validate the source, ask the vendor for impact confirmation, and check contractual notice duties.",
+          "Ignore the article until the vendor sends notice because only contractual notices count as valid risk evidence.",
+          "Send a full SIG questionnaire because public ransomware news automatically invalidates prior SOC 2 coverage."
+        ],
+        answer: "Open a triage item, validate the source, ask the vendor for impact confirmation, and check contractual notice duties.",
+        rationale: "Breach news is a signal, not always confirmed impact. The best TPRA action is structured triage, vendor confirmation, and review of contractual notification requirements."
+      },
+      {
+        id: 15,
+        type: "order",
+        topic: "Vendor Incident Response",
+        prompt: "A vendor sends a confirmed incident notice. Put the TPRA response in the best order.",
+        items: [
+          "Log the notification in the GRC or incident tracking process.",
+          "Determine whether company data, systems, users, or services are affected.",
+          "Engage Security, Privacy, Legal, Procurement, and the business owner as needed.",
+          "Request incident details, containment status, remediation steps, and customer impact evidence.",
+          "Track residual risk, obligations, decisions, and closure evidence."
+        ],
+        rationale: "A TPRA should capture the notice, assess impact, bring in the right stakeholders, request evidence, and document decisions through closure."
+      },
+      {
+        id: 16,
+        type: "mcq",
+        topic: "SOC 2 vs SIG",
+        prompt: "A vendor gives a current SOC 2 Type 2 covering the exact SaaS product your company will use. It tests access, change management, incident response, availability, and monitoring. What is the best assessment approach?",
+        scenario: "Your internal SIG template has 280 questions, many overlapping the SOC 2 controls. The vendor will not process PCI, HIPAA, or federal data.",
+        options: [
+          "Send the full SIG anyway because thoroughness means independently asking every standard question in your template.",
+          "Review the SOC 2 scope and exceptions, then send targeted delta questions only for gaps or company-specific needs.",
+          "Skip assessment completely because a current SOC 2 Type 2 automatically satisfies all third-party risk review needs.",
+          "Ask only for cyber insurance because insurance transfers the residual risk left after the SOC 2 control review."
+        ],
+        answer: "Review the SOC 2 scope and exceptions, then send targeted delta questions only for gaps or company-specific needs.",
+        rationale: "A SOC 2 can reduce redundant questioning, but the TPRA still reviews scope, exceptions, applicability, and gaps. Delta-only is mature when audit evidence covers relevant ground."
+      },
+      {
+        id: 17,
+        type: "tf",
+        topic: "SOC 2 vs CAIQ",
+        prompt: "True or False: A SOC 2 Type 2 always fully replaces the CAIQ because SOC 2 covers cloud controls in enough detail for every SaaS vendor.",
+        answer: false,
+        rationale: "False. SOC 2 may partially cover access, monitoring, availability, and incident controls, but CAIQ is more cloud-specific and may cover architecture, tenant isolation, APIs, shared responsibility, and cloud data handling."
+      },
+      {
+        id: 18,
+        type: "flash",
+        topic: "CAIQ",
+        prompt: "Flashcard: What is the CAIQ, and when would a TPRA be more likely to use it?",
+        answer: "CAIQ stands for Consensus Assessments Initiative Questionnaire. It is a Cloud Security Alliance questionnaire used to assess cloud/SaaS security, especially when SOC 2 does not answer cloud-specific questions.",
+        rationale: "CAIQ is not just another generic questionnaire. It is especially useful for cloud-specific risk areas."
+      },
+      {
+        id: 19,
+        type: "mcq",
+        topic: "PCI",
+        prompt: "A vendor will store, process, or transmit credit card data for your company. Which evidence is most directly relevant to this specific risk?",
+        scenario: "The vendor also provides a SOC 2 report and general security policy, but the payment flow is in scope for the service.",
+        options: [
+          "A PCI DSS attestation or evidence showing the vendor’s cardholder data environment is compliant.",
+          "A generic SOC 2 bridge letter stating no material changes occurred after the audit period ended.",
+          "A vendor criticality rating proving the business impact would be high if the service failed.",
+          "A right-to-audit clause proving your company can request evidence after the contract is signed."
+        ],
+        answer: "A PCI DSS attestation or evidence showing the vendor’s cardholder data environment is compliant.",
+        rationale: "PCI DSS is the payment card security standard. SOC 2 and contract rights help, but PCI is the most directly relevant evidence when card data is stored, processed, or transmitted."
+      },
+      {
+        id: 20,
+        type: "mcq",
+        topic: "FedRAMP",
+        prompt: "A cloud vendor wants to support a U.S. federal agency workload with sensitive but unclassified government data. Which evidence is most directly relevant?",
+        scenario: "The vendor has a SOC 2, ISO certificate, and marketing material stating they follow industry best practices.",
+        options: [
+          "FedRAMP authorization at the appropriate impact level for the cloud environment being used.",
+          "A completed SIG questionnaire showing the vendor answered broad enterprise risk questions.",
+          "A standard commercial cyber insurance certificate with policy limits matching the contract.",
+          "A public security webpage explaining encryption, SSO, vulnerability management, and uptime."
+        ],
+        answer: "FedRAMP authorization at the appropriate impact level for the cloud environment being used.",
+        rationale: "FedRAMP is the federal cloud security authorization program. The key detail is that the authorization must cover the correct environment and impact level."
+      },
+      {
+        id: 21,
+        type: "tf",
+        topic: "SSO",
+        prompt: "True or False: SSO removes the need for MFA because one centralized login is already safer than separate application passwords.",
+        answer: false,
+        rationale: "False. SSO centralizes authentication, but MFA still adds a second layer of proof. Mature access control often uses SSO plus MFA, not SSO instead of MFA."
+      },
+      {
+        id: 22,
+        type: "flash",
+        topic: "PAM",
+        prompt: "Flashcard: What is PAM in one TPRA-friendly sentence?",
+        answer: "PAM, or Privileged Access Management, controls, monitors, and protects powerful admin accounts through controls like vaulting, MFA, session recording, password rotation, and least privilege.",
+        rationale: "PAM is about protecting the master keys, not everyday user access. TPRA cares when vendors have elevated or production access."
+      },
+      {
+        id: 23,
+        type: "mcq",
+        topic: "Threat, Vulnerability, Risk",
+        prompt: "A PAM environment has 12 admin accounts sharing credentials, no MFA on privileged sessions, and a known APT group targeting the industry. Which characterization is most accurate?",
+        options: [
+          "Shared credentials and no MFA are vulnerabilities; the APT group is the threat; privileged compromise is the risk.",
+          "The APT group is the vulnerability; shared credentials are the risk; no MFA is the control weakness only after exploitation.",
+          "Privileged compromise is the threat; the APT group is the risk; shared credentials and no MFA are impacts.",
+          "No MFA is the threat; shared accounts are the residual risk; the APT group is only relevant after breach confirmation."
+        ],
+        answer: "Shared credentials and no MFA are vulnerabilities; the APT group is the threat; privileged compromise is the risk.",
+        rationale: "Threat is the actor or danger. Vulnerability is the weakness. Risk is the potential bad outcome if the threat exploits the weakness."
+      },
+      {
+        id: 24,
+        type: "order",
+        topic: "IAM Vulnerability Scenario",
+        prompt: "IAM identifies privileged access vulnerabilities in production involving a vendor-supported tool. Put the TPRA role in the best order.",
+        items: [
+          "Identify the vendors, services, contracts, and third-party access involved.",
+          "Review vendor controls, SOC 2 coverage, CUECs, and configuration responsibilities.",
+          "Coordinate with IAM/Security on remediation status while staying in the governance lane.",
+          "Check whether contract terms cover security obligations, breach notice, audit rights, and support duties.",
+          "Document residual risk, escalation, owner, due date, and decision in the GRC tool."
+        ],
+        rationale: "IAM/Security owns the technical fix. TPRA assesses third-party involvement, validates controls and CUECs, checks contract coverage, coordinates, and documents residual risk."
+      },
+      {
+        id: 25,
+        type: "mcq",
+        topic: "GRC Tool",
+        prompt: "Which daily use of a GRC tool best reflects the TPRA role?",
+        scenario: "The TPRA supports vendor onboarding, reassessments, ongoing monitoring, audit evidence, and remediation tracking.",
+        options: [
+          "Use it to assign risk ratings, track evidence, manage findings, document approvals, and monitor reassessment tasks.",
+          "Use it to configure vendor MFA, rotate privileged passwords, monitor sessions, and patch production vulnerabilities.",
+          "Use it mainly to store signed contracts because vendor risk decisions should remain in email for flexibility.",
+          "Use it only during audits because daily vendor management belongs to Procurement and business owners."
+        ],
+        answer: "Use it to assign risk ratings, track evidence, manage findings, document approvals, and monitor reassessment tasks.",
+        rationale: "A GRC tool is the command center for risk documentation, workflow, evidence, findings, approvals, reassessments, and reporting."
+      },
+      {
+        id: 26,
+        type: "tf",
+        topic: "Audit Assurance",
+        prompt: "True or False: A well-documented TPRM program automatically provides reasonable assurance if the procedures look mature and are being executed.",
+        answer: false,
+        rationale: "False. Reasonable assurance is an audit term tied to independent testing and verification. A program can look well-run without independent assurance."
+      },
+      {
+        id: 27,
+        type: "flash",
+        topic: "Independent Review",
+        prompt: "Flashcard: In TPRM governance, what is independent review?",
+        answer: "Independent review is oversight by a party outside day-to-day TPRM operations to verify that procedures, ratings, CUECs, escalations, evidence, and risk decisions are being handled properly.",
+        rationale: "The people doing the work should not be the only people grading the work. Independent review forces honesty and reduces bias."
+      },
+      {
+        id: 28,
+        type: "mcq",
+        topic: "Independent Review Owners",
+        prompt: "Who most commonly performs independent review of the TPRM program itself?",
+        scenario: "The review is focused on whether the company’s own TPRM procedures are operating consistently and evidence is retrievable.",
+        options: [
+          "Internal Audit, with possible support from external auditors, enterprise risk, or third-party consultants.",
+          "The vendor relationship owner, because they understand service performance and business impact best.",
+          "The TPRA assigned to the vendor portfolio, because they have the most complete operational context.",
+          "The vendor’s SOC 2 auditor, because their report already verifies the vendor and customer controls."
+        ],
+        answer: "Internal Audit, with possible support from external auditors, enterprise risk, or third-party consultants.",
+        rationale: "Internal Audit is the most common independent reviewer. External auditors, enterprise risk, or consultants may also review, but the day-to-day TPRA should not grade their own work."
+      },
+      {
+        id: 29,
+        type: "order",
+        topic: "Audit Support",
+        prompt: "Internal Audit samples a high-risk vendor assessment. Put the TPRA support steps in the best order.",
+        items: [
+          "Locate the vendor file, assessment record, and current risk rating in the GRC tool.",
+          "Provide evidence such as SOC 2 review, questionnaire gaps, approvals, and remediation status.",
+          "Walk through how the risk rating and treatment decision were determined.",
+          "Respond to audit questions without overstating what the evidence proves.",
+          "Track and remediate any audit findings assigned to TPRM."
+        ],
+        rationale: "TPRA supports the review with evidence, walkthroughs, and precise explanations. If findings are issued, TPRA helps close them."
+      },
+      {
+        id: 30,
+        type: "mcq",
+        topic: "CUEC Verification",
+        prompt: "A vendor’s SOC 2 includes a CUEC requiring customers to remove terminated users promptly. Your company has no evidence of offboarding reviews for this vendor app. What is the best TPRA action?",
+        options: [
+          "Document that the vendor control is operating because the SOC 2 included the CUEC section and no exception was noted.",
+          "Identify the customer-side gap, assign internal ownership, request evidence, and track remediation or risk acceptance.",
+          "Send the vendor a finding because the vendor listed a control that your company has not performed internally.",
+          "Ignore the CUEC because customer responsibilities are outside third-party risk and belong only to IAM."
+        ],
+        answer: "Identify the customer-side gap, assign internal ownership, request evidence, and track remediation or risk acceptance.",
+        rationale: "CUECs are customer responsibilities. The TPRA should not blame the vendor for your company’s control gap, but should ensure it is owned, evidenced, remediated, or accepted."
+      },
+      {
+        id: 31,
+        type: "tf",
+        topic: "Bridge Letters",
+        prompt: "True or False: A SOC 2 bridge letter is the same as a new SOC 2 Type 2 report because it independently tests the bridge period controls.",
+        answer: false,
+        rationale: "False. A bridge letter generally covers the gap between report periods and states whether material control changes occurred. It is not the same as an independently tested SOC 2 Type 2 report."
+      },
+      {
+        id: 32,
+        type: "flash",
+        topic: "Bridge Letters",
+        prompt: "Flashcard: Why would a TPRA request a SOC 2 bridge letter?",
+        answer: "To cover the gap between the end of the last SOC 2 report period and the current date, especially when the next annual SOC 2 is not yet available.",
+        rationale: "A bridge letter helps reduce stale-evidence risk, but it does not replace the annual SOC 2 Type 2."
+      },
+      {
+        id: 33,
+        type: "mcq",
+        topic: "SLA Reports",
+        prompt: "A vendor promised 99.9% uptime and two-hour incident response for a critical platform. The monthly SLA report shows repeated missed targets. What is the best TPRA view?",
+        options: [
+          "This is only a Procurement issue because service credits are financial remedies, not risk indicators.",
+          "This is an operational risk signal that may require escalation, remediation tracking, and contract review.",
+          "This is automatically a security breach because downtime proves the vendor lost control of the environment.",
+          "This is acceptable if the vendor has a clean SOC 2 because audit controls override SLA performance."
+        ],
+        answer: "This is an operational risk signal that may require escalation, remediation tracking, and contract review.",
+        rationale: "SLA failures can create operational and business continuity risk. Service credits matter, but the TPRA should also assess impact, escalation, and remediation."
+      },
+      {
+        id: 34,
+        type: "mcq",
+        topic: "Sub-processors",
+        prompt: "A vendor notifies your company that it is adding a new cloud support provider with potential access to customer data. The DPA requires advance notice and customer objection rights. What is best?",
+        options: [
+          "Review the new sub-processor’s role, data access, location, and risk impact, then route objections or approvals as required.",
+          "Accept the change automatically because sub-processors are the vendor’s responsibility once the original DPA is signed.",
+          "Terminate the vendor because adding any sub-processor after onboarding invalidates the original risk assessment.",
+          "Ask Procurement to handle it alone because sub-processor changes are commercial updates rather than risk changes."
+        ],
+        answer: "Review the new sub-processor’s role, data access, location, and risk impact, then route objections or approvals as required.",
+        rationale: "Sub-processor changes can change fourth-party risk. The TPRA should assess what data they access, where they operate, and whether approval or objection rights apply."
+      },
+      {
+        id: 35,
+        type: "order",
+        topic: "Risk Treatment Decision",
+        prompt: "A material vendor finding is identified. Put the risk treatment decision flow in the best order.",
+        items: [
+          "Understand the finding, affected service, data, likelihood, and business impact.",
+          "Review existing controls, contractual protections, CUECs, and compensating measures.",
+          "Compare treatment options: mitigate, accept, transfer, or avoid.",
+          "Obtain the appropriate business, risk, legal, or security approvals based on policy.",
+          "Document the decision, residual risk, owner, due date, and monitoring plan."
+        ],
+        rationale: "Risk treatment should be deliberate. TPRA frames the facts, evaluates options, routes approvals, and documents residual risk and monitoring."
+      },
+      {
+        id: 36,
+        type: "mcq",
+        topic: "Criticality + Scorecard",
+        prompt: "A low-criticality vendor has a poor external security score, while a critical vendor has a strong score. Which statement is most accurate?",
+        options: [
+          "The low-criticality vendor may still need review, but criticality and cyber posture are separate inputs to risk decisions.",
+          "The low-criticality vendor becomes critical automatically because a poor security score always changes business dependency.",
+          "The critical vendor should be reassessed first because criticality always outranks any scorecard signal.",
+          "The poor score can be ignored because low-criticality vendors do not create meaningful third-party risk."
+        ],
+        answer: "The low-criticality vendor may still need review, but criticality and cyber posture are separate inputs to risk decisions.",
+        rationale: "Criticality measures business dependency and impact. Security score measures cyber posture signals. Both matter, but one does not automatically become the other."
+      },
+      {
+        id: 37,
+        type: "tf",
+        topic: "Risk-Based Assessment",
+        prompt: "True or False: Thorough vendor assessment means asking the full questionnaire even when reliable auditor evidence already covers the same controls.",
+        answer: false,
+        rationale: "False. Thorough means covering the relevant risk ground, not ignoring prior coverage. Mature programs use audit evidence and targeted delta questions when appropriate."
+      },
+      {
+        id: 38,
+        type: "flash",
+        topic: "Delta-Only Assessment",
+        prompt: "Flashcard: What does a delta-only assessment mean in TPRM?",
+        answer: "It means reviewing existing evidence first, such as SOC 2 or ISO, then asking only for missing, changed, out-of-scope, or company-specific information instead of sending a full questionnaire.",
+        rationale: "Delta means gap or difference. The goal is complete coverage without duplicated vendor burden."
+      },
+      {
+        id: 39,
+        type: "mcq",
+        topic: "SOC 2 Scope",
+        prompt: "A vendor provides a clean SOC 2, but it covers only its corporate IT environment and not the SaaS platform your company will use. What is the best TPRA conclusion?",
+        options: [
+          "The SOC 2 is useful context, but it does not provide direct assurance over the service in scope for your company.",
+          "The SOC 2 fully satisfies review because any clean SOC 2 proves the vendor’s overall control culture is mature.",
+          "The SOC 2 should be rejected completely because out-of-scope reports cannot support any risk assessment work.",
+          "The vendor should be approved if the business owner accepts that the product environment was not tested."
+        ],
+        answer: "The SOC 2 is useful context, but it does not provide direct assurance over the service in scope for your company.",
+        rationale: "Scope is everything. A SOC 2 must cover the service, environment, and controls relevant to your use case. Otherwise, additional evidence or delta questions are needed."
+      },
+      {
+        id: 40,
+        type: "mcq",
+        topic: "DPA",
+        prompt: "Which contract item best belongs in a Data Protection Agreement for a vendor processing customer personal data?",
+        options: [
+          "Rules for data use, protection, breach notice, sub-processors, retention, deletion, and privacy obligations.",
+          "Only payment pricing, invoice timing, renewal terms, service credits, and sales tax responsibilities.",
+          "Only technical uptime metrics, help desk response times, maintenance windows, and support hours.",
+          "Only executive sponsorship, quarterly business reviews, roadmap alignment, and stakeholder communications."
+        ],
+        answer: "Rules for data use, protection, breach notice, sub-processors, retention, deletion, and privacy obligations.",
+        rationale: "A DPA governs how personal or sensitive data is handled, protected, shared, retained, returned, or destroyed."
+      },
+      {
+        id: 41,
+        type: "order",
+        topic: "SOC 2 Review",
+        prompt: "Put the SOC 2 review steps in the best TPRA order.",
+        items: [
+          "Confirm the report period, report type, and whether a bridge letter is needed.",
+          "Confirm the system, product, geography, and service scope match your use case.",
+          "Review control areas, testing results, exceptions, management responses, and complementary controls.",
+          "Identify gaps needing delta questions, remediation, acceptance, or escalation.",
+          "Store evidence and document residual risk, decision, and follow-up date in the GRC tool."
+        ],
+        rationale: "A mature review checks currency, scope, testing, exceptions, CUECs, gaps, and documentation. Seeing the words SOC 2 is not enough."
+      },
+      {
+        id: 42,
+        type: "mcq",
+        topic: "Encryption",
+        prompt: "A vendor says it encrypts stored databases with AES-256 but uses outdated TLS for customer file uploads. Which interpretation is best?",
+        options: [
+          "Encryption at rest appears addressed, but encryption in transit may remain a gap requiring remediation or risk decision.",
+          "The vendor satisfies encryption because AES-256 at rest is stronger than transport encryption for sensitive files.",
+          "The vendor fails all encryption requirements because at-rest encryption is irrelevant without current TLS standards.",
+          "The issue is only contractual because encryption standards do not affect technical third-party risk ratings."
+        ],
+        answer: "Encryption at rest appears addressed, but encryption in transit may remain a gap requiring remediation or risk decision.",
+        rationale: "At rest and in transit are different states. A vendor can satisfy one and still have a gap in the other."
+      },
+      {
+        id: 43,
+        type: "flash",
+        topic: "FedRAMP",
+        prompt: "Flashcard: What is FedRAMP in one simple TPRA-friendly explanation?",
+        answer: "FedRAMP is the U.S. federal government’s cloud security authorization program for cloud service providers, based heavily on NIST controls and impact levels like Low, Moderate, and High.",
+        rationale: "FedRAMP matters when federal agencies or federal workloads use cloud services. SOC 2 alone does not equal FedRAMP authorization."
+      },
+      {
+        id: 44,
+        type: "mcq",
+        topic: "SSO and Access Control",
+        prompt: "A SaaS vendor supports SSO through SAML but does not enforce MFA inside the application. Your company enforces MFA through its identity provider. What is the best TPRA interpretation?",
+        options: [
+          "The risk may be acceptable if SSO is integrated and MFA is enforced centrally, but evidence of configuration and CUECs matters.",
+          "The vendor fails automatically because MFA must always be enforced natively inside every application instance.",
+          "The vendor passes automatically because SAML support proves all authentication controls are vendor-managed.",
+          "The risk transfers to IAM entirely because TPRA does not assess identity controls once SSO is available."
+        ],
+        answer: "The risk may be acceptable if SSO is integrated and MFA is enforced centrally, but evidence of configuration and CUECs matters.",
+        rationale: "The small detail is centralized enforcement. The TPRA should confirm how SSO/MFA is configured and whether customer-side CUECs are being performed."
+      },
+      {
+        id: 45,
+        type: "tf",
+        topic: "PAM",
+        prompt: "True or False: PAM is mainly about everyday employee access to normal applications, while IAM is mainly about privileged admin access.",
+        answer: false,
+        rationale: "False. IAM covers identity and access broadly. PAM focuses specifically on privileged/admin access and high-risk elevated accounts."
+      },
+      {
+        id: 46,
+        type: "mcq",
+        topic: "Right to Audit",
+        prompt: "A vendor resists a right-to-audit clause but offers an annual SOC 2 Type 2 instead. Which response is most mature?",
+        scenario: "The vendor is a large SaaS provider with many customers, and your company will use the standard production platform.",
+        options: [
+          "Evaluate whether SOC 2 plus agreed evidence rights provide enough assurance, while escalating gaps for Legal and risk decision.",
+          "Reject the vendor immediately because no right-to-audit clause means the vendor refuses all independent assurance.",
+          "Accept the vendor automatically because an annual SOC 2 always provides broader rights than a contract audit clause.",
+          "Ask the business owner to waive all audit needs because large SaaS vendors do not negotiate customer audit terms."
+        ],
+        answer: "Evaluate whether SOC 2 plus agreed evidence rights provide enough assurance, while escalating gaps for Legal and risk decision.",
+        rationale: "A mature response is risk-based. Many large vendors limit direct audits but provide SOC 2 and evidence packages. The TPRA should evaluate adequacy and document gaps."
+      },
+      {
+        id: 47,
+        type: "flash",
+        topic: "Residual Risk",
+        prompt: "Flashcard: What is residual risk in vendor risk management?",
+        answer: "Residual risk is the risk that remains after controls, contract protections, CUECs, remediation, insurance, and other treatments are considered.",
+        rationale: "Residual risk is what is left over. It should be documented, owned, monitored, and sometimes accepted by the right business or risk authority."
+      },
+      {
+        id: 48,
+        type: "mcq",
+        topic: "Vendor Criticality Matrix",
+        prompt: "Which factor belongs most clearly in a vendor criticality matrix rather than a security scorecard?",
+        options: [
+          "Whether business operations would be materially disrupted if the vendor service became unavailable.",
+          "Whether the vendor has exposed internet-facing systems with weak configuration signals.",
+          "Whether leaked credentials associated with the vendor domain appear in external sources.",
+          "Whether the vendor’s external patching indicators show a decline from prior monitoring."
+        ],
+        answer: "Whether business operations would be materially disrupted if the vendor service became unavailable.",
+        rationale: "Criticality is about business dependency and impact. The other options are external cyber posture signals that fit security scorecard monitoring."
+      },
+      {
+        id: 49,
+        type: "order",
+        topic: "Vendor Onboarding",
+        prompt: "Put the high-level vendor onboarding risk flow in the best order.",
+        items: [
+          "Business submits a vendor request and describes service, data, users, and business purpose.",
+          "TPRA determines criticality, data classification, inherent risk, and assessment requirements.",
+          "Vendor evidence is reviewed, including SOC 2, questionnaires, policies, contracts, and certifications.",
+          "Findings are treated through mitigation, acceptance, transfer, or avoidance with proper approvals.",
+          "Final decision, residual risk, evidence, and ongoing monitoring requirements are documented."
+        ],
+        rationale: "The flow starts with business need and context, then risk scoping, evidence review, treatment decisions, documentation, and ongoing monitoring setup."
+      },
+      {
+        id: 50,
+        type: "mcq",
+        topic: "TPRA Role Boundaries",
+        prompt: "A vendor-supported IAM platform has shared admin credentials, no MFA on privileged sessions, and missing access review evidence. Which answer best stays within the TPRA lane?",
+        options: [
+          "Assess vendor involvement, validate controls and CUECs, check contractual obligations, document residual risk, and escalate gaps.",
+          "Log into the IAM platform, enforce MFA for administrators, disable shared accounts, and close the remediation ticket.",
+          "Tell the business owner to accept the finding because IAM owns access controls and TPRA cannot influence production issues.",
+          "Terminate the vendor relationship because any privileged access issue means risk avoidance is the only valid treatment."
+        ],
+        answer: "Assess vendor involvement, validate controls and CUECs, check contractual obligations, document residual risk, and escalate gaps.",
+        rationale: "TPRA governs third-party risk. IAM/Security typically owns the technical remediation. TPRA evaluates vendor risk implications, evidence, contracts, CUECs, escalation, and residual risk."
+      }
+    ];
+
+    let questions = [];
+    let currentIndex = 0;
+    let score = 0;
+    let answered = false;
+    let responses = [];
+
+    const startScreen = document.getElementById("startScreen");
+    const gameScreen = document.getElementById("gameScreen");
+    const resultScreen = document.getElementById("resultScreen");
+    const questionCard = document.getElementById("questionCard");
+    const qCount = document.getElementById("qCount");
+    const scoreBox = document.getElementById("scoreBox");
+    const accuracyBox = document.getElementById("accuracyBox");
+    const typeBox = document.getElementById("typeBox");
+    const progressBar = document.getElementById("progressBar");
+
+    document.getElementById("startBtn").addEventListener("click", startGame);
+
+    function shuffle(array) {
+      const copy = [...array];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function startGame() {
+      questions = shuffle(rawQuestions).map(q => ({ ...q }));
+      currentIndex = 0;
+      score = 0;
+      responses = [];
+      startScreen.classList.add("hidden");
+      resultScreen.classList.add("hidden");
+      gameScreen.classList.remove("hidden");
+      renderQuestion();
+    }
+
+    function typeLabel(type) {
+      return type === "mcq" ? "Multiple Choice" : type === "tf" ? "True / False" : type === "flash" ? "Flashcard" : "Ordering";
+    }
+
+    function updateStats() {
+      const total = questions.length || rawQuestions.length;
+      const answeredCount = responses.length;
+      qCount.textContent = `${Math.min(currentIndex + 1, total)} / ${total}`;
+      scoreBox.textContent = `${score}`;
+      accuracyBox.textContent = answeredCount ? `${Math.round((score / answeredCount) * 100)}%` : "0%";
+      typeBox.textContent = typeLabel(questions[currentIndex]?.type || "mcq");
+      progressBar.style.width = `${(currentIndex / total) * 100}%`;
+    }
+
+    function renderQuestion() {
+      answered = false;
+      updateStats();
+      const q = questions[currentIndex];
+      if (!q) return showResults();
+
+      if (q.type === "mcq" && !q.sessionOptions) q.sessionOptions = shuffle(q.options);
+      if (q.type === "order" && !q.sessionItems) q.sessionItems = shuffle(q.items);
+
+      const base = `
+        <div class="question-meta">
+          <span class="tag">${typeLabel(q.type)}</span>
+          <span class="tag">${q.topic}</span>
+          <span class="tag">Hard Mode</span>
+        </div>
+        <h2 class="question-text">${q.prompt}</h2>
+        ${q.scenario ? `<div class="scenario"><strong>Scenario detail:</strong> ${q.scenario}</div>` : ""}
+      `;
+
+      if (q.type === "mcq") renderMCQ(q, base);
+      if (q.type === "tf") renderTF(q, base);
+      if (q.type === "flash") renderFlash(q, base);
+      if (q.type === "order") renderOrder(q, base);
+    }
+
+    function renderMCQ(q, base) {
+      questionCard.innerHTML = base + `
+        <div class="options">
+          ${q.sessionOptions.map((opt, idx) => `<button class="option" data-value="${escapeAttr(opt)}"><strong>${String.fromCharCode(65 + idx)}.</strong> ${opt}</button>`).join("")}
+        </div>
+        ${feedbackHTML()}
+        ${actionsHTML()}
+      `;
+      document.querySelectorAll(".option").forEach(btn => {
+        btn.addEventListener("click", () => handleChoice(q, btn.dataset.value));
+      });
+      bindNext();
+    }
+
+    function renderTF(q, base) {
+      questionCard.innerHTML = base + `
+        <div class="options">
+          <button class="option" data-value="true"><strong>A.</strong> True — the statement is accurate as written.</button>
+          <button class="option" data-value="false"><strong>B.</strong> False — one important detail makes it incorrect.</button>
+        </div>
+        ${feedbackHTML()}
+        ${actionsHTML()}
+      `;
+      document.querySelectorAll(".option").forEach(btn => {
+        btn.addEventListener("click", () => handleChoice(q, btn.dataset.value === "true"));
+      });
+      bindNext();
+    }
+
+    function renderFlash(q, base) {
+      questionCard.innerHTML = base + `
+        <div class="flash-wrap">
+          <div class="flash-card" id="flashCard">
+            <div class="flash-face front"><small>Front</small><p>${q.prompt.replace("Flashcard: ", "")}</p></div>
+            <div class="flash-face back"><small>Back</small><p>${q.answer}</p></div>
+          </div>
+        </div>
+        <p class="subtitle">Click the card to flip it. You can flip back and forth until you move on.</p>
+        <div class="flash-buttons">
+          <button class="btn btn-primary" id="knewBtn">I knew 💅🏾</button>
+          <button class="btn btn-soft" id="didntKnowBtn">I didn’t know yet</button>
+        </div>
+        ${feedbackHTML()}
+        ${actionsHTML()}
+      `;
+      const card = document.getElementById("flashCard");
+      card.addEventListener("click", () => card.classList.toggle("flipped"));
+      document.getElementById("knewBtn").addEventListener("click", () => handleFlash(q, true));
+      document.getElementById("didntKnowBtn").addEventListener("click", () => handleFlash(q, false));
+      bindNext();
+    }
+
+    function renderOrder(q, base) {
+      questionCard.innerHTML = base + `
+        <div class="scenario"><strong>Instructions:</strong> Move the steps into the best order, then submit. Small sequencing mistakes count as incorrect because TPRA governance depends on process discipline.</div>
+        <div class="order-list" id="orderList">
+          ${q.sessionItems.map((item, idx) => orderItemHTML(item, idx, q.sessionItems.length)).join("")}
+        </div>
+        <button class="btn btn-primary" id="submitOrderBtn">Submit order</button>
+        ${feedbackHTML()}
+        ${actionsHTML()}
+      `;
+      bindOrderButtons(q);
+      document.getElementById("submitOrderBtn").addEventListener("click", () => handleOrder(q));
+      bindNext();
+    }
+
+    function orderItemHTML(item, idx, total) {
+      return `
+        <div class="order-item">
+          <div class="order-num">${idx + 1}</div>
+          <div><strong>${item}</strong></div>
+          <div class="order-controls">
+            <button class="tiny-btn" data-dir="up" data-idx="${idx}" ${idx === 0 ? "disabled" : ""}>↑</button>
+            <button class="tiny-btn" data-dir="down" data-idx="${idx}" ${idx === total - 1 ? "disabled" : ""}>↓</button>
+          </div>
+        </div>
+      `;
+    }
+
+    function bindOrderButtons(q) {
+      document.querySelectorAll(".tiny-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          if (answered) return;
+          const idx = Number(btn.dataset.idx);
+          const dir = btn.dataset.dir;
+          const swapWith = dir === "up" ? idx - 1 : idx + 1;
+          [q.sessionItems[idx], q.sessionItems[swapWith]] = [q.sessionItems[swapWith], q.sessionItems[idx]];
+          document.getElementById("orderList").innerHTML = q.sessionItems.map((item, i) => orderItemHTML(item, i, q.sessionItems.length)).join("");
+          bindOrderButtons(q);
+        });
+      });
+    }
+
+    function feedbackHTML() {
+      return `<div class="feedback" id="feedback"><h3 id="feedbackTitle"></h3><div id="feedbackBody"></div></div>`;
+    }
+
+    function actionsHTML() {
+      return `
+        <div class="actions">
+          <button class="btn btn-light" id="restartBtn">Restart</button>
+          <button class="btn btn-primary" id="nextBtn" disabled>Next question</button>
+        </div>
+      `;
+    }
+
+    function bindNext() {
+      document.getElementById("nextBtn").addEventListener("click", () => {
+        currentIndex++;
+        if (currentIndex >= questions.length) showResults(); else renderQuestion();
+      });
+      document.getElementById("restartBtn").addEventListener("click", startGame);
+    }
+
+    function handleChoice(q, selected) {
+      if (answered) return;
+      const isCorrect = selected === q.answer;
+      answered = true;
+      if (isCorrect) score++;
+      responses.push({ id: q.id, topic: q.topic, type: q.type, correct: isCorrect, prompt: q.prompt, selected, answer: q.answer, rationale: q.rationale });
+
+      document.querySelectorAll(".option").forEach(btn => {
+        const value = q.type === "tf" ? (btn.dataset.value === "true") : btn.dataset.value;
+        if (value === q.answer) btn.classList.add("correct");
+        else if (value === selected) btn.classList.add("wrong");
+        btn.disabled = true;
+      });
+      showFeedback(isCorrect, q.rationale, q.answer);
+    }
+
+    function handleFlash(q, knew) {
+      if (answered) return;
+      answered = true;
+      if (knew) score++;
+      responses.push({ id: q.id, topic: q.topic, type: q.type, correct: knew, prompt: q.prompt, selected: knew ? "I knew" : "I didn’t know", answer: q.answer, rationale: q.rationale });
+      document.getElementById("knewBtn").disabled = true;
+      document.getElementById("didntKnowBtn").disabled = true;
+      showFeedback(knew, q.rationale, q.answer);
+    }
+
+    function handleOrder(q) {
+      if (answered) return;
+      const isCorrect = q.sessionItems.every((item, idx) => item === q.items[idx]);
+      answered = true;
+      if (isCorrect) score++;
+      responses.push({ id: q.id, topic: q.topic, type: q.type, correct: isCorrect, prompt: q.prompt, selected: q.sessionItems.join(" → "), answer: q.items.join(" → "), rationale: q.rationale });
+      document.querySelectorAll(".tiny-btn").forEach(btn => btn.disabled = true);
+      document.getElementById("submitOrderBtn").disabled = true;
+      showFeedback(isCorrect, `${q.rationale}<br><br><strong>Best order:</strong><ol>${q.items.map(item => `<li>${item}</li>`).join("")}</ol>`, q.items.join(" → "), true);
+    }
+
+    function showFeedback(isCorrect, rationale, answer, isHTML = false) {
+      const feedback = document.getElementById("feedback");
+      document.getElementById("feedbackTitle").textContent = isCorrect ? "Correct 💗" : "Not quite — here’s the small detail";
+      const answerLine = typeof answer === "boolean" ? (answer ? "True" : "False") : answer;
+      document.getElementById("feedbackBody").innerHTML = `
+        <p><strong>Best answer:</strong> ${escapeHTML(answerLine)}</p>
+        <p><strong>Why:</strong> ${isHTML ? rationale : escapeHTML(rationale)}</p>
+      `;
+      feedback.classList.add("show");
+      document.getElementById("nextBtn").disabled = false;
+      updateStats();
+    }
+
+    function showResults() {
+      gameScreen.classList.add("hidden");
+      resultScreen.classList.remove("hidden");
+      progressBar.style.width = "100%";
+      const total = questions.length;
+      const percent = Math.round((score / total) * 100);
+      const missed = responses.filter(r => !r.correct);
+      const byTopic = {};
+      responses.forEach(r => {
+        byTopic[r.topic] = byTopic[r.topic] || { correct: 0, total: 0 };
+        byTopic[r.topic].total++;
+        if (r.correct) byTopic[r.topic].correct++;
+      });
+
+      const grade = percent >= 90 ? "Risk baddie status 🔥" : percent >= 75 ? "Strong, just tighten the tricky details" : percent >= 60 ? "You’re getting there — review misses" : "Keep drilling the fundamentals";
+
+      resultScreen.innerHTML = `
+        <h2>Final Score: ${score} / ${total} (${percent}%)</h2>
+        <p class="subtitle">${grade}</p>
+        <div class="result-grid">
+          <div>
+            <h3>Topic breakdown</h3>
+            ${Object.entries(byTopic).sort((a,b) => a[0].localeCompare(b[0])).map(([topic, data]) => `
+              <div class="mini-card"><strong>${topic}:</strong> ${data.correct} / ${data.total}</div>
+            `).join("")}
+            <button class="btn btn-primary" onclick="startGame()">Play again randomized</button>
+          </div>
+          <div>
+            <h3>Missed questions review</h3>
+            <div class="review-list">
+              ${missed.length ? missed.map(r => `
+                <div class="review-item">
+                  <strong>${r.topic}</strong><br>
+                  ${r.prompt}<br><br>
+                  <strong>Best answer:</strong> ${escapeHTML(String(r.answer))}<br>
+                  <strong>Why:</strong> ${escapeHTML(r.rationale)}
+                </div>
+              `).join("") : `<div class="mini-card"><strong>Period.</strong> You missed nothing.</div>`}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function escapeHTML(value) {
+      return String(value)
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&#039;");
+    }
+
+    function escapeAttr(value) {
+      return escapeHTML(value);
+    }
+  </script>
+</body>
+</html>
